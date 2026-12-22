@@ -72,6 +72,19 @@ parts:
         "$CRAFT_PART_INSTALL/share/icons/hicolor/scalable/apps/io.github.shareet.svg"
       install -Dm644 data/icons/io.github.shareet-symbolic.svg \
         "$CRAFT_PART_INSTALL/share/icons/hicolor/symbolic/apps/io.github.shareet-symbolic.svg"
+      install -Dm644 data/icons/io.github.shareet-symbolic.svg \
+        "$CRAFT_PART_INSTALL/share/icons/hicolor/scalable/apps/io.github.shareet-symbolic.svg"
+    # The GNOME runtime already has a newer librsvg. A second, older copy here is loaded first
+    # and breaks the runtime's SVG image loader ("undefined symbol rsvg_handle_get_pixbuf_and_error").
+    stage:
+      - -usr/lib/x86_64-linux-gnu/librsvg-2.so*
+    # libgstlibav needs libblas.so.3. The package keeps it in a subfolder and relies on
+    # update-alternatives to link it, which does not run when the files are only unpacked.
+    override-prime: |
+      craftctl default
+      libs="$CRAFT_PRIME/usr/lib/x86_64-linux-gnu"
+      ln -sf blas/libblas.so.3 "$libs/libblas.so.3"
+      ln -sf lapack/liblapack.so.3 "$libs/liblapack.so.3"
     stage-packages:
       - python3-gi
       - python3-gi-cairo
