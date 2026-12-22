@@ -1,7 +1,20 @@
 import os
 import sys
 
-from shareet.app import App
+from shareet import settings as settings_file
+
+
+def use_xwayland_if_wanted():
+    """GNOME on Wayland cannot place a window or tell where it is. XWayland can, so with
+    "Remember the capsule position" on, Shareet starts there. This must happen before GTK loads."""
+    if os.environ.get("GDK_BACKEND") or not os.environ.get("DISPLAY"):
+        return
+    if settings_file.load()["xwayland"]:
+        os.environ["GDK_BACKEND"] = "x11"
+
+
+use_xwayland_if_wanted()
+from shareet.app import App  # noqa: E402 (GTK must load after the backend is chosen)
 
 
 def log_to_file():

@@ -12,7 +12,7 @@ os.environ["SHAREET_CONFIG_DIR"] = "/tmp/shareet_test_config_flow"
 from shareet import app as app_module
 from shareet import settings as settings_file
 from shareet.tray import Tray
-from shareet.window import ControlBar
+from shareet.window import Capsule
 
 
 class FakeCountdown:
@@ -41,7 +41,7 @@ begin_calls = lambda: [s for s in scheduled if s[1] == "begin_pipeline_later"]
 
 app = app_module.App()
 app.settings = dict(settings_file.DEFAULTS)
-app.bar = ControlBar(app.settings)
+app.bar = Capsule(app.settings)
 app.bar.on_setting_changed = lambda: None
 app.tray = Tray(*[lambda: None] * 7)
 info = {"node_id": 1, "size": (1920, 1080), "position": (0, 0)}

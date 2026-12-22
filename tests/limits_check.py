@@ -9,7 +9,7 @@ os.environ["SHAREET_CONFIG_DIR"] = "/tmp/shareet_test_config_limits"
 
 from shareet import app as app_module
 from shareet import limits, settings as settings_file
-from shareet.window import ControlBar
+from shareet.window import Capsule
 
 GB = 1024 ** 3
 print("no limit, lots of space:", limits.stop_reason(9999, 0, 50 * GB))
@@ -19,7 +19,7 @@ print("disk 100 MB free:", limits.stop_reason(10, 0, 100 * 1024 * 1024))
 
 app = app_module.App()
 app.settings = dict(settings_file.DEFAULTS, max_minutes=5)
-app.bar = ControlBar(app.settings)
+app.bar = Capsule(app.settings)
 notes, stops = [], []
 app.notify = lambda title, body: notes.append(title)
 app.stop_recording = lambda: stops.append(True)

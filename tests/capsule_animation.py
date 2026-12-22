@@ -1,4 +1,4 @@
-"""Measure how the bar slides: duration and curve (off-screen window, so it works with a locked screen)."""
+"""Measure how the capsule unrolls: duration and curve (off-screen window, so it works with a locked screen)."""
 
 import os
 import sys
@@ -13,9 +13,9 @@ gi.require_version("Gdk", "3.0")
 from gi.repository import GLib, Gtk
 
 from shareet import settings as settings_file
-from shareet.window import ControlBar
+from shareet.window import Capsule
 
-bar = ControlBar(dict(settings_file.DEFAULTS))
+bar = Capsule(dict(settings_file.DEFAULTS))
 bar.on_setting_changed = lambda: None
 offscreen = Gtk.OffscreenWindow()
 bar.remove(bar.frame)
@@ -27,7 +27,7 @@ started = [0.0]
 
 
 def sample():
-    samples.append((round((time.monotonic() - started[0]) * 1000), bar.revealer.get_allocated_width()))
+    samples.append((round((time.monotonic() - started[0]) * 1000), bar.strip.get_allocated_width()))
     return True
 
 

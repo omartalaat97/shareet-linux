@@ -8,7 +8,7 @@ command: shareet
 finish-args:
   - --share=ipc
   - --socket=wayland
-  - --socket=fallback-x11
+  - --socket=x11              # only used when "Remember the capsule position" is on
   - --socket=pulseaudio       # sound and microphone (also works with PipeWire)
   - --device=all              # the webcam, and the GPU encoders
   - --filesystem=xdg-videos   # recordings are saved in Videos/Shareet

@@ -1,5 +1,5 @@
 """Draw the README pictures into docs/screenshots/ (no window is shown, no clicks needed):
-bar.png, bar-expanded.png and area-picker.png."""
+capsule.png, capsule-unrolled.png, capsule-recording.png, settings.png and area-picker.png."""
 
 import os
 import sys
@@ -15,44 +15,70 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gtk
 
-from shareet import i18n, settings as settings_file
+from shareet import audio, i18n, settings as settings_file
 from shareet.area_picker import AreaPicker
-from shareet.window import ControlBar
+from shareet.settings_window import SettingsWindow
+from shareet.window import Capsule
 
 OUTPUT = os.path.join(ROOT, "docs", "screenshots")
 os.makedirs(OUTPUT, exist_ok=True)
 
-# A plain backdrop behind the see-through bar.
+Gtk.Settings.get_default().set_property("gtk-application-prefer-dark-theme", True)
+i18n.set_language("en")
+audio.list_microphones = lambda: [("usb-microphone", "USB Microphone")]  # not the real devices of this computer
+
+# A soft colourful backdrop behind the see-through capsule.
 backdrop = Gtk.CssProvider()
-backdrop.load_from_data(b".backdrop { background: #3b4252; padding: 16px; }")
+backdrop.load_from_data(b""".backdrop { background-image: linear-gradient(135deg, #2f4b7c, #7a4a86);
+                                        padding: 22px 26px; }
+                           .settings-page { background: #2b2d33; }""")
 Gtk.StyleContext.add_provider_for_screen(
     Gdk.Screen.get_default(), backdrop, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
 
 
-def render_bar(file_name, expanded):
-    settings = dict(settings_file.DEFAULTS, language="en", slim=False, mic_level=60)
-    i18n.set_language("en")
-    Gtk.Widget.set_default_direction(Gtk.TextDirection.LTR)
-
-    bar = ControlBar(settings)
-    bar.get_system_mic_percent = lambda: 100
-    bar.animate = False  # we want the final picture
-    bar.apply_texts()
-    bar._pack()
-
+def save_widget(widget, file_name, css_class):
+    """Draw a widget in an off-screen window and save it as a PNG."""
     offscreen = Gtk.OffscreenWindow()
-    bar.remove(bar.frame)
     box = Gtk.Box()
-    box.get_style_context().add_class("backdrop")
-    box.pack_start(bar.frame, True, True, 0)
+    box.get_style_context().add_class(css_class)
+    box.pack_start(widget, True, True, 0)
     offscreen.add(box)
     offscreen.show_all()
-    bar.update_state()
-    bar.set_expanded(expanded)
     while Gtk.events_pending():
         Gtk.main_iteration()
     offscreen.get_pixbuf().savev(os.path.join(OUTPUT, file_name), "png", [], [])
     print(file_name)
+
+
+def new_capsule():
+    settings = dict(settings_file.DEFAULTS, language="en")
+    bar = Capsule(settings)
+    bar.animate = False  # we want the final picture
+    bar.remove(bar.frame)
+    return bar
+
+
+def render_capsule(file_name, expanded=False, recording=False):
+    bar = new_capsule()
+    bar.recording = recording
+    bar.set_timer("01:23")
+    bar.update_state()
+    bar.set_expanded(expanded)
+    if recording:
+        bar.dot.phase = 1.2  # a bright moment of the pulse
+        bar._show_controls(True)  # what you see when the pointer is over it
+        bar.meter.set_db(-14.0)
+    save_widget(bar.frame, file_name, "backdrop")
+
+
+def render_settings(file_name):
+    settings = dict(settings_file.DEFAULTS, language="en", mic_level=60, max_minutes=30)
+    window = SettingsWindow(settings)
+    window.get_system_mic_percent = lambda: 100
+    window.apply_texts()
+    window.meter.set_db(-18.0)
+    window.remove(window.grid)
+    save_widget(window.grid, file_name, "settings-page")
 
 
 def fake_desktop(width, height):
@@ -79,7 +105,6 @@ def fake_desktop(width, height):
 
 
 def render_picker(file_name, width=1280, height=720):
-    i18n.set_language("en")
     picker = AreaPicker(0, fake_desktop(width, height), lambda rectangle: None)
     picker.get_allocated_width = lambda: width
     picker.get_allocated_height = lambda: height
@@ -90,6 +115,8 @@ def render_picker(file_name, width=1280, height=720):
     print(file_name)
 
 
-render_bar("bar.png", expanded=False)
-render_bar("bar-expanded.png", expanded=True)
+render_capsule("capsule.png")
+render_capsule("capsule-unrolled.png", expanded=True)
+render_capsule("capsule-recording.png", recording=True)
+render_settings("settings.png")
 render_picker("area-picker.png")

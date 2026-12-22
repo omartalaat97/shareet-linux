@@ -8,20 +8,21 @@ os.environ["SHAREET_CONFIG_DIR"] = "/tmp/shareet_test_config_camera"
 
 from shareet import app as app_module
 from shareet import settings as settings_file
-from shareet.window import ControlBar
+from shareet.window import Capsule
 
 app = app_module.App()
 app.settings = dict(settings_file.DEFAULTS)
-app.bar = ControlBar(app.settings)
+app.bar = Capsule(app.settings)
 app.bar.on_setting_changed = app.setting_changed
+app.show_settings()
 app.notify = lambda title, body: print("notify:", title)
 
-app.bar.camera_toggle.set_active(True)
+app.settings_window.camera_switch.set_active(True)
 print("bubble open:", app.camera_bubble is not None, "setting:", app.settings["camera"])
-app.bar.camera_toggle.set_active(False)
+app.settings_window.camera_switch.set_active(False)
 print("bubble closed:", app.camera_bubble is None, "setting:", app.settings["camera"])
 
 # no camera: the toggle goes back off and the user is told
 app_module.CameraBubble.start = lambda self: False
-app.bar.camera_toggle.set_active(True)
-print("no camera -> bubble:", app.camera_bubble, "toggle:", app.bar.camera_toggle.get_active())
+app.settings_window.camera_switch.set_active(True)
+print("no camera -> bubble:", app.camera_bubble, "toggle:", app.settings_window.camera_switch.get_active())

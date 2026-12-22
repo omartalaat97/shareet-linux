@@ -24,8 +24,9 @@ DEFAULTS = {
     "pointer": True,
     "show_keys": False,    # draw shortcuts like Ctrl+C at the bottom of the video
     "camera": False,       # round camera bubble on the screen
-    "slim": False,         # slim vertical bar
-    "position": None,      # [x, y] of the bar, where the desktop allows it
+    "microphone_last": "default",  # the microphone that comes back when the capsule button is turned on
+    "xwayland": False,     # run on XWayland so the capsule position can be remembered (needs a restart)
+    "position": None,      # [x, y] of the capsule, where the desktop allows it
     "restore_tokens": {},  # portal tokens, so the screen picker is skipped next time
 }
 

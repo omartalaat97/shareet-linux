@@ -25,7 +25,8 @@ from shareet.i18n import tr
 from shareet.recorder import Recorder
 from shareet.result_card import ResultCard
 from shareet.tray import Tray
-from shareet.window import ControlBar
+from shareet.settings_window import SettingsWindow
+from shareet.window import Capsule
 
 # The Videos folder of the user (its name can be translated), then our own folder in it.
 VIDEO_DIR = os.path.join(
@@ -46,7 +47,8 @@ class App(Gtk.Application):
         self.add_main_option("pause", 0, GLib.OptionFlags.NONE, GLib.OptionArg.NONE,
                              "Pause or resume recording (for a custom desktop shortcut)", None)
         self.settings = settings_file.load()
-        self.bar = None
+        self.bar = None              # the capsule
+        self.settings_window = None
         self.recorder = None
         self.screencast = None
         self.last_file = None
@@ -63,7 +65,7 @@ class App(Gtk.Application):
         self.countdown = None        # the 3-2-1 window while it runs
         self.key_display = None      # reads shortcuts while a recording runs
         self.camera_bubble = None    # the round camera window, while it is on
-        self.idle_meter = None       # watches the microphone while the options are open
+        self.idle_meter = None       # watches the microphone while the settings are open
         self.idle_meter_device = None
 
     # --- start-up ----------------------------------------------------------
@@ -97,34 +99,45 @@ class App(Gtk.Application):
         i18n.set_language(self.settings["language"])
         self.apply_text_direction()
 
-        self.bar = ControlBar(self.settings)
+        self.bar = Capsule(self.settings)
         self.bar.on_record = self.toggle_recording
         self.bar.on_pause = self.toggle_pause
-        self.bar.on_minimise = self.minimise
+        self.bar.on_settings = self.show_settings
         self.bar.on_quit = self.quit_app
-        self.bar.on_language = self.switch_language
-        self.bar.on_open_folder = self.open_folder
-        self.bar.get_system_mic_percent = self.system_mic_percent
-        self.bar.refresh_mic_label()
         self.bar.on_setting_changed = self.setting_changed
-        self.bar.on_expanded_changed = self.refresh_idle_meter
         self.tray = Tray(self.show_bar, self.toggle_recording, self.toggle_pause,
                          self.open_folder, self.show_settings, self.switch_language, self.quit_app)
         self.tray.update(False, False)
         self.add_window(self.bar)
         self.bar.show_all()
         self.refresh_camera()  # the camera may have been left on last time
-        self.bar.options_button.set_visible(self.settings["slim"])
 
         threading.Thread(target=self.bind_shortcuts, daemon=True).start()
         # Testing the encoders takes a moment: do it now, not at the first click.
         threading.Thread(target=encoders.working_encoders, daemon=True).start()
 
     def setting_changed(self):
+        """The capsule changed an option."""
+        self.save_and_apply()
+        if self.settings_window and self.settings_window.get_visible():
+            self.settings_window.apply_texts()  # for example the microphone button
+
+    def settings_window_changed(self):
+        """The Settings window changed an option."""
+        self.save_and_apply()
+        self.bar.apply_texts()
+
+    def save_and_apply(self):
         settings_file.save(self.settings)
         self.refresh_idle_meter()  # the microphone choice may have changed
         self.refresh_camera()
         self.check_keys_available()
+
+    def refresh_windows(self):
+        """Show the settings again in the capsule and in the Settings window."""
+        self.bar.apply_texts()
+        if self.settings_window:
+            self.settings_window.apply_texts()
 
     def check_keys_available(self):
         """The shortcut display needs access to /dev/input. Say so, and switch it off, if missing."""
@@ -132,7 +145,7 @@ class App(Gtk.Application):
             self.notify(tr("keys_unavailable"), tr("keys_unavailable_hint"))
             self.settings["show_keys"] = False
             settings_file.save(self.settings)
-            self.bar.apply_texts()
+            self.refresh_windows()
 
     def refresh_camera(self):
         """Show or hide the camera bubble to match the setting."""
@@ -146,24 +159,27 @@ class App(Gtk.Application):
                 self.notify(tr("no_camera"), "")
                 self.settings["camera"] = False
                 settings_file.save(self.settings)
-                self.bar.apply_texts()
+                self.refresh_windows()
         elif not self.settings["camera"] and self.camera_bubble:
             self.camera_bubble.stop()
             self.camera_bubble.destroy()
             self.camera_bubble = None
 
     def refresh_idle_meter(self):
-        """Show the live level while the options are open (and no recording runs)."""
-        device = self.chosen_microphone() if self.bar.expanded and not self.recorder else None
+        """Show the live level in the Settings window while it is open (and no recording runs)."""
+        window = self.settings_window
+        watching = window is not None and window.get_visible() and not self.recorder
+        device = self.chosen_microphone() if watching else None
         if device == self.idle_meter_device:
             return
         if self.idle_meter:
             self.idle_meter.stop()
             self.idle_meter = None
         self.idle_meter_device = device
-        self.bar.meter.set_db(None)
+        if window:
+            window.meter.set_db(None)
         if device:
-            self.idle_meter = MicMeter(device, self.bar.meter.set_db)
+            self.idle_meter = MicMeter(device, window.meter.set_db)
             self.idle_meter.start()
 
     def apply_text_direction(self):
@@ -196,29 +212,37 @@ class App(Gtk.Application):
     # --- window actions ----------------------------------------------------
 
     def show_bar(self):
+        """The capsule is never hidden or minimised (the desktop would place it somewhere
+        else when it comes back). This only makes sure it is visible and on top."""
+        self.bar.set_ghost(False)
         self.bar.show()
-        self.bar.deiconify()
-        self.bar.set_keep_above(True)  # minimising can drop this
+        self.bar.set_keep_above(True)
         self.bar.present()
         self.bar.reset_cursor()
 
     def show_settings(self):
-        """Tray menu: show the bar with its options open."""
-        self.show_bar()
-        self.bar.set_expanded(True)
-
-    def minimise(self):
-        if self.tray.available:
-            self.bar.hide()
+        """The gear and the tray menu: open the Settings window."""
+        if not self.settings_window:
+            window = SettingsWindow(self.settings)
+            window.on_setting_changed = self.settings_window_changed
+            window.on_language = self.switch_language
+            window.on_open_folder = self.open_folder
+            window.on_quit = self.quit_app
+            window.on_visibility_changed = self.refresh_idle_meter
+            window.get_system_mic_percent = self.system_mic_percent
+            window.apply_texts()
+            self.settings_window = window
         else:
-            self.bar.iconify()
+            self.settings_window.apply_texts()  # the system volume may have changed since
+        self.settings_window.show_all()
+        self.settings_window.present()
 
     def switch_language(self):
         self.settings["language"] = "en" if self.settings["language"] == "ar" else "ar"
         settings_file.save(self.settings)
         i18n.set_language(self.settings["language"])
         self.apply_text_direction()
-        self.bar.apply_texts()
+        self.refresh_windows()
         self.tray.update(self.recorder is not None, self.bar.paused)
 
     def open_folder(self):
@@ -321,8 +345,8 @@ class App(Gtk.Application):
         self.screencast = screencast
         self.screencast.on_closed = self.portal_session_closed
         if self.settings["source"] == "area":
-            self.bar.iconify()
-            # Give the bar a moment to leave the screen, then take the picture
+            self.bar.set_ghost(True)
+            # Give the capsule a moment to fade out, then take the picture
             # the picker will show.
             GLib.timeout_add(450, self.pick_area, info)
         else:
