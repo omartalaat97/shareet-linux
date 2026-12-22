@@ -250,6 +250,7 @@ Most tests run without a portal. A few need a real screen, microphone or camera.
     python3 -I tests/capsule_drag.py        # click unrolls, drag moves
     python3 -I tests/capsule_volume.py      # hover volume sliders, short tooltips, whole-head click
     python3 -I tests/capsule_hide.py        # hide button, tray menu, hidden while recording
+    python3 -I tests/single_instance_check.py   # one copy in a snap: second start, --toggle, --pause
     python3 -I tests/capsule_animation.py   # the unroll happens in steps
     python3 -I tests/capsule_position.py    # position on Wayland and on XWayland
     python3 -I tests/settings_window_check.py

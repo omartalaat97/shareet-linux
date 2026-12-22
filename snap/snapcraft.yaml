@@ -29,18 +29,11 @@ confinement: strict
 platforms:
   amd64:
 
-# Shareet is a GApplication: it owns this name on the session bus.
-slots:
-  shareet-dbus:
-    interface: dbus
-    bus: session
-    name: io.github.shareet
-
 apps:
   shareet:
     command: bin/shareet-launcher
     extensions: [gnome]  # GTK 3, the desktop, wayland, x11, opengl (GPU encoders)
-    slots: [shareet-dbus]
+    # No D-Bus slot: the Store reviews those by hand. One copy runs through a socket (single_instance.py).
     plugs:
       - audio-playback  # records what plays (the sink monitor) through PulseAudio/PipeWire
       - audio-record    # the microphone

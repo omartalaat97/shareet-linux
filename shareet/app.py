@@ -16,7 +16,7 @@ from gi.repository import Gdk, Gio, GLib, Gtk
 import signal
 
 from shareet import APP_ID, audio, encoders, i18n, mic_level, portal, settings as settings_file
-from shareet import keys, limits, screenshot
+from shareet import keys, limits, screenshot, single_instance
 from shareet.mic_meter import MicMeter
 from shareet.area_picker import AreaPicker
 from shareet.camera import CameraBubble
@@ -50,7 +50,12 @@ SHORTCUTS = [
 
 class App(Gtk.Application):
     def __init__(self):
-        super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.FLAGS_NONE)
+        # A snap may not own a D-Bus name (the Store reviews those by hand): see single_instance.py.
+        if single_instance.in_snap():
+            flags = Gio.ApplicationFlags.NON_UNIQUE
+        else:
+            flags = Gio.ApplicationFlags.FLAGS_NONE
+        super().__init__(application_id=APP_ID, flags=flags)
         self.add_main_option("toggle", 0, GLib.OptionFlags.NONE, GLib.OptionArg.NONE,
                              "Start or stop recording (for a custom desktop shortcut)", None)
         self.add_main_option("pause", 0, GLib.OptionFlags.NONE, GLib.OptionArg.NONE,
@@ -77,17 +82,34 @@ class App(Gtk.Application):
         self.camera_bubble = None    # the round camera window, while it is on
         self.idle_meter = None       # watches the microphone while the settings are open
         self.idle_meter_device = None
+        self.listener = None         # in a snap: waits for a second start or --toggle
 
     # --- start-up ----------------------------------------------------------
 
     def do_handle_local_options(self, options):
         """`shareet --toggle` talks to the running copy and exits."""
+        if single_instance.in_snap():
+            return self.handle_local_options_in_snap(options)
         for option, action in (("toggle", "toggle-record"), ("pause", "toggle-pause")):
             if options.contains(option):
                 self.register()
                 self.activate_action(action, None)
                 return 0
         return -1
+
+    def handle_local_options_in_snap(self, options):
+        """The same, through the socket of single_instance.py. Returns the exit code, or -1 to start."""
+        command = "activate"
+        if options.contains("toggle"):
+            command = "toggle-record"
+        elif options.contains("pause"):
+            command = "toggle-pause"
+        if single_instance.send(command):
+            return 0  # the running copy does it
+        if command != "activate":
+            print("Shareet is not running.")
+            return 1
+        return -1  # no copy runs: this one starts
 
     def do_startup(self):
         Gtk.Application.do_startup(self)
@@ -101,6 +123,13 @@ class App(Gtk.Application):
             action = Gio.SimpleAction.new(name, None)
             action.connect("activate", lambda _a, _p, h=handler: h())
             self.add_action(action)
+        if single_instance.in_snap():
+            self.listener = single_instance.Listener({
+                "activate": self.activate,
+                "toggle-record": self.toggle_recording,
+                "toggle-pause": self.toggle_pause,
+            })
+            self.listener.start()
 
     def do_activate(self):
         if self.bar:  # started a second time: just show the bar
@@ -300,6 +329,8 @@ class App(Gtk.Application):
         if self.idle_meter:
             self.idle_meter.stop()
         settings_file.save(self.settings)
+        if self.listener:
+            self.listener.stop()
         Gtk.Application.do_shutdown(self)
 
     def system_mic_percent(self):
