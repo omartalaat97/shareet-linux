@@ -1,13 +1,24 @@
+<p align="center">
+  <img src="data/icons/io.github.shareet.svg" alt="Shareet logo" width="96">
+</p>
+
 # Shareet
 
 A small screen recorder for Linux (GNOME on Wayland), written in Python, GTK 3 and GStreamer.
 In Arabic the name is شريط ("bar").
 
-Inspired by Laqta for Windows by EngTaha1995.
+## Screenshots
 
-<!-- Screenshots: add your pictures to docs/screenshots/ and link them here. -->
+The control bar, closed and open:
+
 ![Control bar](docs/screenshots/bar.png)
+![Control bar with options](docs/screenshots/bar-expanded.png)
+
+Choosing an area (confirm with the check button, Enter or a double-click):
+
 ![Area picker](docs/screenshots/area-picker.png)
+
+The pictures are drawn by `python3 -I tests/render_screenshots.py`.
 
 ## Features
 
