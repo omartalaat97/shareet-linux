@@ -456,7 +456,7 @@ class App(Gtk.Application):
         path = os.path.join(VIDEO_DIR, name)
 
         working = encoders.working_encoders()
-        if working[0] in ("x264", "openh264"):
+        if not {"vaapi", "nvenc"} & set(working):
             print(tr("no_gpu"))
         video_source = self.video_source_text(info)
         microphone = self.chosen_microphone()
