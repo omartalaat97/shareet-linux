@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.shareet</id>
+  <name>Shareet</name>
+  <summary>Simple screen recorder with a small floating bar</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer_name>Omar Talaat Mahmoud</developer_name>
+  <description>
+    <p>Shareet records the screen, an area or a window to an MP4 file. It uses the GPU encoder when there is one, mixes system sound and the microphone, and has English and Arabic interfaces.</p>
+    <p>A small bar stays out of the way while you record. It can show a round camera bubble and the shortcuts you press, and a card after each recording lets you cut it or turn it into a GIF.</p>
+  </description>
+  <launchable type="desktop-id">io.github.shareet.desktop</launchable>
+  <content_rating type="oars-1.1"/>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Recorder</category>
+  </categories>
+  <releases>
+    <release version="0.1.0" date="2026-12-22"/>
+  </releases>
+</component>

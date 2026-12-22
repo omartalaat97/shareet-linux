@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Shareet
+Name[ar]=شريط
+Comment=Screen recorder
+Comment[ar]=مسجّل الشاشة
+Exec=shareet %U
+Icon=io.github.shareet
+Terminal=false
+Categories=AudioVideo;Recorder;
+StartupNotify=false

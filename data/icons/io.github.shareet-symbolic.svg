@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- One colour only: the panel paints it to match the theme -->
+  <path fill="#bebebe" fill-rule="evenodd" d="M5 3h6a5 5 0 0 1 0 10H5A5 5 0 0 1 5 3zm0 1.5a3.5 3.5 0 0 0 0 7h6a3.5 3.5 0 0 0 0-7z"/>
+  <circle fill="#bebebe" cx="5.5" cy="8" r="2"/>
+  <rect fill="#bebebe" x="9" y="7" width="3" height="2" rx="1"/>
+</svg>

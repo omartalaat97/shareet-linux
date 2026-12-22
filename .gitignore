@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Flatpak builds
+.flatpak-builder/
+build-dir/
+repo/
+*.flatpak
+
+# Test output and recordings
+*.log
+*.mp4
+*.mkv
+*.webm
+*.gif
+*.wav
+/tmp/
+
+# Local files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
+.env

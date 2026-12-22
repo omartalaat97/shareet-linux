@@ -1,0 +1,96 @@
+# Flatpak recipe for Shareet. Not built or tested yet: see "Packaging" in the README.
+app-id: io.github.shareet
+runtime: org.gnome.Platform
+runtime-version: '50'
+sdk: org.gnome.Sdk
+command: shareet
+
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio       # sound and microphone (also works with PipeWire)
+  - --device=all              # the webcam, and the GPU encoders
+  - --filesystem=xdg-videos   # recordings are saved in Videos/Shareet
+  - --talk-name=org.kde.StatusNotifierWatcher   # the icon in the top bar
+  - --own-name=io.github.shareet.*              # the name of that icon
+  - --env=LADSPA_PATH=/app/lib/ladspa           # the RNNoise plugin below
+
+modules:
+  # pactl: Shareet reads and sets the microphone volume with it. Only the
+  # client tools are built, not the sound server.
+  - name: pulseaudio-tools
+    buildsystem: meson
+    config-opts:
+      - -Ddaemon=false
+      - -Dtests=false
+      - -Ddoxygen=false
+      - -Dman=false
+      - -Dbluez5=disabled
+      - -Dgsettings=disabled
+      - -Dx11=disabled
+      - -Dsystemd=disabled
+      - -Dudev=disabled
+      - -Davahi=disabled
+      - -Djack=disabled
+      - -Dlirc=disabled
+      - -Dalsa=disabled
+      - -Dopenssl=disabled
+      - -Dwebrtc-aec=disabled
+      - -Dbashcompletiondir=/app/share/bash-completion/completions
+      - -Dzshcompletiondir=/app/share/zsh/site-functions
+    sources:
+      - type: archive
+        url: https://freedesktop.org/software/pulseaudio/releases/pulseaudio-17.0.tar.xz
+        sha256: 053794d6671a3e397d849e478a80b82a63cb9d8ca296bd35b73317bb5ceb87b5
+
+  # ffmpeg: used to cut a recording and to make a GIF. Small build: no network,
+  # no auto-detected libraries; the built-in H.264/AAC/GIF code is enough.
+  - name: ffmpeg
+    config-opts:
+      - --disable-doc
+      - --disable-debug
+      - --disable-ffplay
+      - --disable-network
+      - --disable-autodetect
+      - --disable-x86asm
+    sources:
+      - type: archive
+        url: https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
+        sha256: 1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433
+
+  # RNNoise voice clean-up as a LADSPA plugin (the "strong" microphone chain).
+  - name: rnnoise-ladspa
+    buildsystem: simple
+    build-commands:
+      - cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_LADSPA_PLUGIN=ON -DBUILD_VST_PLUGIN=OFF
+        -DBUILD_VST3_PLUGIN=OFF -DBUILD_LV2_PLUGIN=OFF -DBUILD_AU_PLUGIN=OFF -DBUILD_AUV3_PLUGIN=OFF -DBUILD_TESTS=OFF
+      - cmake --build build -j$FLATPAK_BUILDER_N_JOBS
+      - install -Dm755 build/bin/ladspa/librnnoise_ladspa.so /app/lib/ladspa/librnnoise_ladspa.so
+    sources:
+      - type: git
+        url: https://github.com/werman/noise-suppression-for-voice.git
+        tag: v1.22
+        commit: 0b8c03b368ca609247a0cb65b0c8eb651759dd69
+
+  - name: shareet
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/share/shareet && cp -r shareet /app/share/shareet/
+      - install -Dm755 shareet-launcher /app/bin/shareet
+      - install -Dm644 data/io.github.shareet.desktop /app/share/applications/io.github.shareet.desktop
+      - install -Dm644 data/io.github.shareet.metainfo.xml /app/share/metainfo/io.github.shareet.metainfo.xml
+      - install -Dm644 data/icons/io.github.shareet.svg /app/share/icons/hicolor/scalable/apps/io.github.shareet.svg
+      - install -Dm644 data/icons/io.github.shareet-symbolic.svg /app/share/icons/hicolor/symbolic/apps/io.github.shareet-symbolic.svg
+    sources:
+      - type: dir
+        path: ..
+        skip:
+          - tests
+          - flatpak
+          - .flatpak-builder
+      - type: script
+        dest-filename: shareet-launcher
+        commands:
+          - export PYTHONPATH=/app/share/shareet
+          - exec python3 -m shareet "$@"
