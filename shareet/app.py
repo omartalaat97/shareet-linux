@@ -28,10 +28,19 @@ from shareet.tray import Tray
 from shareet.settings_window import SettingsWindow
 from shareet.window import Capsule
 
-# The Videos folder of the user (its name can be translated), then our own folder in it.
-VIDEO_DIR = os.path.join(
-    GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_VIDEOS) or os.path.join(os.path.expanduser("~"), "Videos"),
-    "Shareet")
+
+
+def videos_folder():
+    """The Videos folder of the user (its name can be translated).
+    In a snap, HOME is the snap's own folder, so the real home is used."""
+    real_home = os.environ.get("SNAP_REAL_HOME")
+    if real_home:
+        return os.path.join(real_home, "Videos")
+    return GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_VIDEOS) or os.path.join(
+        os.path.expanduser("~"), "Videos")
+
+
+VIDEO_DIR = os.path.join(videos_folder(), "Shareet")
 
 SHORTCUTS = [
     ("toggle-record", "Start or stop recording", "CTRL+ALT+r"),
@@ -145,7 +154,8 @@ class App(Gtk.Application):
     def check_keys_available(self):
         """The shortcut display needs access to /dev/input. Say so, and switch it off, if missing."""
         if self.settings["show_keys"] and not keys.is_available():
-            self.notify(tr("keys_unavailable"), tr("keys_unavailable_hint"))
+            hint = tr("keys_unavailable_snap") if os.environ.get("SNAP") else tr("keys_unavailable_hint")
+            self.notify(tr("keys_unavailable"), hint)
             self.settings["show_keys"] = False
             settings_file.save(self.settings)
             self.refresh_windows()

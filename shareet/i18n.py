@@ -48,6 +48,8 @@ TEXTS = {
         "needs_ffmpeg": "Needs the ffmpeg program",
         "keys_unavailable": "Shortcut display is not available",
         "keys_unavailable_hint": "Wayland hides keys from apps. Add your user to the input group, then log in again.",
+        "keys_unavailable_snap": "Run: sudo snap connect shareet:raw-input, and add your user to the input group "
+                                 "(then log in again).",
         "quit": "Quit",
         "show": "Show Shareet",
         "hide": "Hide",
@@ -142,6 +144,8 @@ TEXTS = {
         "needs_ffmpeg": "يحتاج إلى برنامج ffmpeg",
         "keys_unavailable": "عرض الاختصارات غير متاح",
         "keys_unavailable_hint": "يخفي ويلاند المفاتيح عن التطبيقات. أضف مستخدمك إلى مجموعة input ثم سجّل الدخول من جديد.",
+        "keys_unavailable_snap": "شغّل: sudo snap connect shareet:raw-input وأضف مستخدمك إلى مجموعة input "
+                                 "(ثم سجّل الدخول من جديد).",
         "quit": "خروج",
         "show": "إظهار شريط",
         "hide": "إخفاء",

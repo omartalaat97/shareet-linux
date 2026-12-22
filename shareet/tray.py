@@ -13,6 +13,9 @@ from gi.repository import Gio, GLib
 from shareet import APP_ID
 from shareet.i18n import tr
 
+# In a snap the desktop cannot see the icon theme inside it, so the item says where it is.
+ICON_FOLDER = os.path.join(os.environ["SNAP"], "share", "icons") if os.environ.get("SNAP") else ""
+
 WATCHER_NAME = "org.kde.StatusNotifierWatcher"
 WATCHER_PATH = "/StatusNotifierWatcher"
 ITEM_PATH = "/StatusNotifierItem"
@@ -30,6 +33,7 @@ ITEM_XML = """
     <property name="Status" type="s" access="read"/>
     <property name="WindowId" type="u" access="read"/>
     <property name="IconName" type="s" access="read"/>
+    <property name="IconThemePath" type="s" access="read"/>
     <property name="ItemIsMenu" type="b" access="read"/>
     <property name="Menu" type="o" access="read"/>
     <method name="Activate"><arg type="i" direction="in"/><arg type="i" direction="in"/></method>
@@ -146,6 +150,7 @@ class Tray:
             "Status": GLib.Variant("s", "Active"),
             "WindowId": GLib.Variant("u", 0),
             "IconName": GLib.Variant("s", ICON_RECORDING if self.recording else ICON_IDLE),
+            "IconThemePath": GLib.Variant("s", ICON_FOLDER),
             "ItemIsMenu": GLib.Variant("b", False),
             "Menu": GLib.Variant("o", MENU_PATH),
         }

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Shareet logo: a dark strip (pill) with a red record dot and a light timer bar -->
+  <rect x="5" y="24" width="118" height="80" rx="40" fill="#252c3d" stroke="#66728f" stroke-width="4"/>
+  <circle cx="44" cy="64" r="25" fill="#ff3b3b"/>
+  <rect x="78" y="55" width="34" height="18" rx="9" fill="#f2f4f8"/>
+</svg>

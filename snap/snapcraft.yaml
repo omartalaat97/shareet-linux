@@ -1,0 +1,128 @@
+name: shareet
+title: Shareet
+version: "0.1.0"
+summary: A tiny floating capsule that records your Linux screen
+description: |
+  Shareet is a screen recorder for GNOME on Wayland. A small capsule you can put
+  anywhere unrolls into a strip with what you need: screen, area or window,
+  microphone, system sound and Record. While recording it shrinks to a faded
+  timer, and Pause and Stop appear when you point at it.
+
+  - Records the screen, an area or a window through the desktop portal
+  - Hardware H.264 encoding when there is a GPU encoder (VAAPI, NVENC)
+  - System sound and microphone in one track, with voice clean-up
+  - Camera bubble, a countdown, auto-stop, and a quick cut or GIF after recording
+
+  Two features need extra permissions that you give by hand (see the README):
+  the shortcut display needs "sudo snap connect shareet:raw-input" and your user
+  in the input group. Without it Shareet works the same, minus that one option.
+license: MIT
+website: https://github.com/omartalaat97/shareet-linux
+source-code: https://github.com/omartalaat97/shareet-linux
+issues: https://github.com/omartalaat97/shareet-linux/issues
+contact: https://github.com/omartalaat97/shareet-linux/issues
+icon: snap/gui/icon.svg
+
+base: core24
+grade: stable
+confinement: strict
+platforms:
+  amd64:
+
+# Shareet is a GApplication: it owns this name on the session bus.
+slots:
+  shareet-dbus:
+    interface: dbus
+    bus: session
+    name: io.github.shareet
+
+apps:
+  shareet:
+    command: bin/shareet-launcher
+    extensions: [gnome]  # GTK 3, the desktop, wayland, x11, opengl (GPU encoders)
+    slots: [shareet-dbus]
+    plugs:
+      - audio-playback  # records what plays (the sink monitor) through PulseAudio/PipeWire
+      - audio-record    # the microphone
+      - pulseaudio      # pactl reads and sets the microphone volume
+      - camera          # the camera bubble
+      - home            # recordings go to ~/Videos/Shareet
+      - unity7          # lets the top-bar icon (StatusNotifierItem) own its D-Bus name
+      - raw-input       # shortcut display only. Not connected by itself: sudo snap connect shareet:raw-input
+    environment:
+      PYTHONPATH: $SNAP/lib/shareet:$SNAP/usr/lib/python3/dist-packages:$PYTHONPATH
+      GI_TYPELIB_PATH: $SNAP/usr/lib/x86_64-linux-gnu/girepository-1.0:$GI_TYPELIB_PATH
+      GST_PLUGIN_SYSTEM_PATH: $SNAP/usr/lib/x86_64-linux-gnu/gstreamer-1.0
+      GST_PLUGIN_SCANNER: $SNAP/usr/lib/x86_64-linux-gnu/gstreamer1.0/gstreamer-1.0/gst-plugin-scanner
+      LADSPA_PATH: $SNAP/lib/ladspa  # the RNNoise plugin below
+      SPA_PLUGIN_DIR: $SNAP/usr/lib/x86_64-linux-gnu/spa-0.2
+      PIPEWIRE_MODULE_DIR: $SNAP/usr/lib/x86_64-linux-gnu/pipewire-0.3
+      LIBVA_DRIVERS_PATH: $SNAP/usr/lib/x86_64-linux-gnu/dri
+
+parts:
+  shareet:
+    plugin: nil
+    source: .
+    override-build: |
+      mkdir -p "$CRAFT_PART_INSTALL/lib/shareet"
+      cp -r shareet "$CRAFT_PART_INSTALL/lib/shareet/"
+      install -Dm755 snap/local/shareet-launcher "$CRAFT_PART_INSTALL/bin/shareet-launcher"
+      # The top-bar icon is found by the desktop, so the icons are kept where Tray says (share/icons).
+      install -Dm644 data/icons/io.github.shareet.svg \
+        "$CRAFT_PART_INSTALL/share/icons/hicolor/scalable/apps/io.github.shareet.svg"
+      install -Dm644 data/icons/io.github.shareet-symbolic.svg \
+        "$CRAFT_PART_INSTALL/share/icons/hicolor/symbolic/apps/io.github.shareet-symbolic.svg"
+    stage-packages:
+      - python3-gi
+      - python3-gi-cairo
+      - python3-cairo
+      - gir1.2-gtk-3.0
+      - gir1.2-gstreamer-1.0
+      - gir1.2-gst-plugins-base-1.0
+      - gstreamer1.0-plugins-base
+      - gstreamer1.0-plugins-good
+      - gstreamer1.0-plugins-bad   # webrtcdsp, ladspa, openh264, VA encoders
+      - gstreamer1.0-plugins-ugly  # x264
+      - gstreamer1.0-libav         # AAC
+      - gstreamer1.0-pipewire      # the screen share from the portal
+      - gstreamer1.0-pulseaudio
+      - libopenh264-7
+      - libpipewire-0.3-0t64
+      - libspa-0.2-modules
+      - libva2
+      - libva-drm2
+      - mesa-va-drivers
+      - intel-media-va-driver
+      - pulseaudio-utils           # pactl. The Flatpak builds the client tools instead; here the package is enough.
+
+  # ffmpeg: used to cut a recording and to make a GIF. Small static build, the same
+  # switches as the Flatpak: no network, no auto-detected libraries.
+  ffmpeg:
+    plugin: autotools
+    source: https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
+    source-checksum: sha256/1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433
+    autotools-configure-parameters:
+      - --prefix=/usr
+      - --disable-doc
+      - --disable-debug
+      - --disable-ffplay
+      - --disable-network
+      - --disable-autodetect
+      - --disable-x86asm
+      - --disable-shared
+      - --enable-static
+
+  # RNNoise voice clean-up as a LADSPA plugin (the "strong" microphone chain), as in the Flatpak.
+  rnnoise-ladspa:
+    plugin: nil
+    source: https://github.com/werman/noise-suppression-for-voice.git
+    source-commit: 0b8c03b368ca609247a0cb65b0c8eb651759dd69
+    build-packages:
+      - cmake
+      - g++
+      - make
+    override-build: |
+      cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_LADSPA_PLUGIN=ON -DBUILD_VST_PLUGIN=OFF \
+        -DBUILD_VST3_PLUGIN=OFF -DBUILD_LV2_PLUGIN=OFF -DBUILD_AU_PLUGIN=OFF -DBUILD_AUV3_PLUGIN=OFF -DBUILD_TESTS=OFF
+      cmake --build build -j"$CRAFT_PARALLEL_BUILD_COUNT"
+      install -Dm755 build/bin/ladspa/librnnoise_ladspa.so "$CRAFT_PART_INSTALL/lib/ladspa/librnnoise_ladspa.so"

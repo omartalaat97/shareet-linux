@@ -1,0 +1,3 @@
+#!/bin/sh
+# Starts Shareet inside the snap. PYTHONPATH, the GStreamer paths and the rest come from snapcraft.yaml.
+exec python3 -m shareet "$@"

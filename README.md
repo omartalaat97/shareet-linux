@@ -100,10 +100,45 @@ The recipe also builds `pactl`, `ffmpeg` and the RNNoise plugin, so the first bu
 `rofiles-fuse` fails in your environment, add `--disable-rofiles-fuse`. NVENC needs the NVIDIA Flatpak GL
 extension; without a GPU encoder, OpenH264 is used.
 
+### Option 3: Snap
+
+Once it is published in the Snap Store:
+
+    sudo snap install shareet
+    sudo snap connect shareet:audio-record      # the microphone (if it is not connected already)
+    sudo snap connect shareet:audio-playback    # system sound
+    snap connections shareet                     # see what is connected
+
+Strict confinement keeps the permissions apart, so check `snap connections shareet` if a sound or the camera is silent.
+The screen share goes through the desktop portal, which asks you every time (and remembers the choice).
+
+The shortcut display reads the keyboard, so it needs one more permission, and your user in the `input` group
+(see below):
+
+    sudo snap connect shareet:raw-input
+
+Without it Shareet works the same, minus that option: when you turn it on, a notice tells you what to run.
+
+Build it yourself (the recipe is `snap/snapcraft.yaml`; it builds on Ubuntu 24.04; running it inside the sandbox is still to be checked):
+
+    sudo snap install snapcraft --classic
+    sudo snap install lxd
+    sudo lxd init --auto
+    sudo usermod -aG lxd $USER          # log out and in again
+    snapcraft                            # in the folder of this repository: makes shareet_0.1.0_amd64.snap
+    sudo snap install --dangerous ./shareet_0.1.0_amd64.snap
+    sudo snap connect shareet:audio-record
+    sudo snap connect shareet:audio-playback
+    shareet
+
+Things to check in the sandbox: the screen picker dialog, a recording with the microphone, the top-bar icon (the
+snap needs the `unity7` interface for its D-Bus name), and the GPU encoders (VAAPI and NVENC; without them x264 is used).
+
 ### Uninstall
 
     ./uninstall.sh                          # script install: removes the menu entry and icons
     flatpak uninstall io.github.shareet     # Flatpak install
+    sudo snap remove shareet                # Snap install
 
 Your settings (`~/.config/shareet`) and videos (`~/Videos/Shareet`) stay. Delete them by hand if you want.
 
@@ -148,6 +183,7 @@ Wayland does not let an app see keys pressed in other programs. To draw shortcut
 keyboard from `/dev/input`, which needs your user in the `input` group:
 
     sudo usermod -aG input $USER     # then log out and in again
+    # Snap only, one more step: sudo snap connect shareet:raw-input
 
 This group lets any program you run read all your keystrokes. Shareet draws only combinations with Ctrl, Alt or
 Super held (never plain typing), and reads the keyboard only while a recording runs. Without the group the option

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Shareet
+Name[ar]=شريط
+Comment=Screen recorder
+Comment[ar]=مسجّل الشاشة
+Exec=shareet %U
+Icon=${SNAP}/meta/gui/icon.svg
+Terminal=false
+Categories=AudioVideo;Recorder;
+StartupNotify=false
