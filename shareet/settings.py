@@ -21,6 +21,7 @@ DEFAULTS = {
     "max_minutes": 0,      # stop by itself after this many minutes; 0 = no limit
     "countdown": 3,        # seconds of 3-2-1 before recording; 0 = off
     "mic_level": 100,      # percent of the system input volume, used while recording
+    "system_level": 100,   # percent of the system sound that goes into the video
     "pointer": True,
     "show_keys": False,    # draw shortcuts like Ctrl+C at the bottom of the video
     "camera": False,       # round camera bubble on the screen

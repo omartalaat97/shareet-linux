@@ -38,13 +38,15 @@ class Recorder:
     """
 
     def __init__(self, path, video_source, fps, quality, encoder, system_sound=None,
-                 microphone=None, crop=None, window_size=None, mic_cleanup=None, key_display=None):
+                 microphone=None, crop=None, window_size=None, mic_cleanup=None, key_display=None,
+                 system_level=100):
         self.path = path
         self.video_source = video_source
         self.fps = fps
         self.quality = quality
         self.encoder = encoder
         self.system_sound = system_sound
+        self.system_level = system_level  # percent of the system sound that is recorded
         self.microphone = microphone
         self.crop = crop
         self.window_size = window_size
@@ -113,11 +115,17 @@ class Recorder:
             "! aacparse ! queue ! mux. "
         )
         if self.system_sound:
-            text += self._source_text(self.system_sound, "")
+            text += self._source_text(self.system_sound, self._system_volume())
         if self.microphone:
             # The meter sits after the clean-up, so it shows what is really recorded.
             text += self._source_text(self.microphone, self.mic_cleanup, MIC_METER)
         return text
+
+    def _system_volume(self):
+        """A volume step for the system sound, or nothing at 100%."""
+        if self.system_level >= 100:
+            return ""
+        return "! volume volume=%.2f " % (max(0, self.system_level) / 100)
 
     @staticmethod
     def _source_text(device, cleanup, meter=""):

@@ -19,7 +19,7 @@ to a faded timer while you record. In Arabic the name is شريط ("strip").
 
 ## Screenshots
 
-Click the capsule and it unrolls like a tape strip: what to capture, microphone, system sound, Record.
+Click the capsule and it unrolls like a tape strip: what to capture, microphone, system sound, Record. It is only about 26 px tall.
 
 ![The capsule, unrolled](docs/screenshots/capsule-unrolled.png)
 
@@ -98,7 +98,8 @@ Your settings (`~/.config/shareet`) and videos (`~/Videos/Shareet`) stay. Delete
 ## Usage
 
 1. **Click the capsule** to unroll it. Pick *Screen*, *Area* or *Window*, switch the microphone and system sound
-   on or off, and press **Record**.
+   on or off, and press **Record**. Point at the microphone or speaker button and a slim volume slider pops up
+   above it: the microphone level, and how loud the system sound is in the video.
 2. The first time, the desktop asks which screen or window to share. The choice is remembered.
 3. While recording, the capsule shrinks to a faded dot and timer, and stays on screen. **Point at it** for Pause and
    Stop. You can also use Ctrl+Alt+R and Ctrl+Alt+P, or the icon in the top bar.
@@ -194,6 +195,7 @@ Most tests run without a portal. A few need a real screen, microphone or camera.
 
     python3 -I tests/capsule_states.py      # closed, unrolled, recording, hover, ghost
     python3 -I tests/capsule_drag.py        # click unrolls, drag moves
+    python3 -I tests/capsule_volume.py      # hover volume sliders, short tooltips, whole-head click
     python3 -I tests/capsule_animation.py   # the unroll happens in steps
     python3 -I tests/capsule_position.py    # position on Wayland and on XWayland
     python3 -I tests/settings_window_check.py

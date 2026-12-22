@@ -447,6 +447,7 @@ class App(Gtk.Application):
             system_sound=audio.default_sink_monitor() if self.settings["system_sound"] else None,
             microphone=microphone or None,
             crop=crop,
+            system_level=self.settings["system_level"],
             window_size=info["size"] if self.settings["source"] == "window" else None,
             key_display=self.start_key_display(),
         )
