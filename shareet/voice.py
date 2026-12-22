@@ -48,5 +48,14 @@ def has_rnnoise():
     return Gst.ElementFactory.find(RNNOISE_ELEMENT) is not None
 
 
+def has_webrtcdsp():
+    return Gst.ElementFactory.find("webrtcdsp") is not None
+
+
 def best_chain():
+    if not has_webrtcdsp():
+        # Some distributions ship no webrtcdsp (Ubuntu 24.04): without this the microphone
+        # fails with 'no element "webrtcdsp"'. Keep the high-pass filter and RNNoise,
+        # go without WebRTC noise suppression and automatic gain.
+        return _TO_MONO + _HIGH_PASS + (_TO_F32 + _RNNOISE if has_rnnoise() else "")
     return STRONG_CHAIN if has_rnnoise() else BASIC_CHAIN

@@ -60,10 +60,22 @@ A normal GNOME desktop on Wayland already has most of these:
 - PipeWire and `pactl`
 - `xdg-desktop-portal` with a backend (`xdg-desktop-portal-gnome`, `-kde`, ...)
 
+On Ubuntu or Debian, this installs them (a fresh Ubuntu 24.04 misses `gir1.2-gst-plugins-base-1.0`,
+`python3-gi-cairo` and `gstreamer1.0-plugins-bad`):
+
+    sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-gst-plugins-base-1.0 \
+        gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly \
+        gstreamer1.0-libav gstreamer1.0-pipewire pulseaudio-utils
+
+Ubuntu 24.04 has no `webrtcdsp` element, so there the microphone gets the high-pass filter (and RNNoise if
+built) but no WebRTC noise suppression or automatic gain.
+
 Optional:
 
 - `ffmpeg`: the cut and GIF buttons on the result card
 - `intel-media-va-driver` (Intel) or `mesa-va-drivers` (AMD) for VAAPI. NVIDIA uses NVENC with the normal driver.
+  Shareet times each encoder at startup and skips a GPU encoder that is too slow for real time (some older
+  AMD GPUs). To force one, start it with `SHAREET_ENCODER=x264` (or `vaapi`, `nvenc`, `openh264`).
 - The RNNoise plugin, built once with `./tools/install_rnnoise.sh` (needs git, gcc/g++, make, python3-venv and internet)
 
 ## Install
