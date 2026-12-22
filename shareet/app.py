@@ -49,6 +49,7 @@ class App(Gtk.Application):
         self.settings = settings_file.load()
         self.bar = None              # the capsule
         self.settings_window = None
+        self.bar_hidden = False      # the user pressed the hide button
         self.recorder = None
         self.screencast = None
         self.last_file = None
@@ -103,12 +104,14 @@ class App(Gtk.Application):
         self.bar.on_record = self.toggle_recording
         self.bar.on_pause = self.toggle_pause
         self.bar.on_settings = self.show_settings
+        self.bar.on_hide = self.hide_bar
         self.bar.on_quit = self.quit_app
         self.bar.on_setting_changed = self.setting_changed
         self.tray = Tray(self.show_bar, self.toggle_recording, self.toggle_pause,
                          self.open_folder, self.show_settings, self.switch_language, self.quit_app)
         self.tray.update(False, False)
         self.add_window(self.bar)
+        self.hold()  # keep running when the capsule is hidden; quit_app() ends it
         self.bar.show_all()
         self.refresh_camera()  # the camera may have been left on last time
 
@@ -211,9 +214,26 @@ class App(Gtk.Application):
 
     # --- window actions ----------------------------------------------------
 
+    def hide_bar(self):
+        """The hide button: the capsule goes away, the app (and a running recording) carries on.
+        It comes back from the tray menu, or when the app is started again."""
+        self.bar_hidden = True
+        self.bar.set_expanded(False)
+        self.bar.hide()
+        if not self.tray.available:
+            self.notify(tr("hidden"), tr("hidden_hint"))  # no tray icon to bring it back from
+
+    def raise_bar(self):
+        """Make the capsule visible again after a picker or a recording, unless the user hid it."""
+        if self.bar_hidden:
+            self.bar.set_ghost(False)
+        else:
+            self.show_bar()
+
     def show_bar(self):
-        """The capsule is never hidden or minimised (the desktop would place it somewhere
-        else when it comes back). This only makes sure it is visible and on top."""
+        """Show the capsule and put it on top. Apart from the hide button, it is never hidden or
+        minimised (the desktop would place it somewhere else when it comes back)."""
+        self.bar_hidden = False
         self.bar.set_ghost(False)
         self.bar.show()
         self.bar.set_keep_above(True)
@@ -392,7 +412,7 @@ class App(Gtk.Application):
         # The picker is closed: bring the bar back now, faded, until the recording starts.
         self.bar.starting = True
         self.bar.update_state()
-        self.show_bar()
+        self.raise_bar()
         self.after_selection(info, (rectangle, logical_size))
 
     def after_selection(self, info, crop):
@@ -531,7 +551,7 @@ class App(Gtk.Application):
         self.bar.busy = False
         self.bar.starting = False
         self.bar.update_state()
-        self.show_bar()
+        self.raise_bar()
         if message:
             self.notify(tr("error") % message, "")
         return False
@@ -561,7 +581,7 @@ class App(Gtk.Application):
         self.bar.set_timer("00:00")
         self.bar.update_state()
         self.tray.update(False, False)
-        self.show_bar()
+        self.raise_bar()
 
     def update_timer(self):
         seconds = self.seconds_before_pause

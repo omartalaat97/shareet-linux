@@ -280,6 +280,7 @@ class Capsule(Gtk.Window):
         self.on_record = None
         self.on_pause = None
         self.on_settings = None
+        self.on_hide = None
         self.on_quit = None
         self.on_setting_changed = None  # called after an option changes
         self.recording = False
@@ -397,12 +398,14 @@ class Capsule(Gtk.Window):
         self.record_button.connect("clicked", self._record_clicked)
         self.settings_button = self._icon_button("emblem-system-symbolic")
         self.settings_button.connect("clicked", lambda _b: self.on_settings())
+        self.hide_button = self._icon_button("view-conceal-symbolic")
+        self.hide_button.connect("clicked", lambda _b: self.on_hide())
 
         strip = Gtk.Box(spacing=5)
         strip.set_margin_start(7)
         for widget in (segment, Gtk.Separator(orientation=Gtk.Orientation.VERTICAL), self.mic_toggle,
                        self.sound_toggle, Gtk.Separator(orientation=Gtk.Orientation.VERTICAL),
-                       self.record_button, self.settings_button):
+                       self.record_button, self.settings_button, self.hide_button):
             strip.pack_start(widget, False, False, 0)
         self.strip = Slide()
         self.strip.add(strip)
@@ -548,6 +551,7 @@ class Capsule(Gtk.Window):
         self.mic_volume.scale.set_sensitive(self.settings["microphone"] != "")
         self.sound_volume.scale.set_sensitive(self.settings["system_sound"])
         self.settings_button.set_tooltip_text(tr("settings"))
+        self.hide_button.set_tooltip_text(tr("hide"))
         self.stop_button.set_tooltip_text(tr("stop"))
         self.loading = False
         self.update_state()

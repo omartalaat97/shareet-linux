@@ -106,7 +106,10 @@ Your settings (`~/.config/shareet`) and videos (`~/Videos/Shareet`) stay. Delete
 4. When you stop, a card shows the video with Open, Folder, Copy path, cut and GIF.
 
 **Move the capsule** by dragging it anywhere. **Right-click** it for the desktop's window menu, which has
-*Always on top*. The **gear** opens the Settings: quality, frame rate, mouse pointer, microphone and its level,
+*Always on top*. The **eye** button at the end of the strip hides the capsule completely; Shareet keeps running
+(and keeps recording, if it is) with its icon in the top bar. Bring the capsule back with **Show Shareet** in
+that icon's menu, or by starting Shareet again from the app launcher. Pause and Stop work from the same menu.
+The **gear** opens the Settings: quality, frame rate, mouse pointer, microphone and its level,
 countdown, time limit, camera bubble, shortcut display, language, videos folder.
 
 ### Where the capsule stays
@@ -181,6 +184,8 @@ notice above 70%. About 30-40% is cleaner.
 - **No shortcuts (Ctrl+Alt+R)**: start Shareet from the menu entry, not from a terminal. See the GlobalShortcuts note above.
 - **No icon in the top bar**: enable the AppIndicator extension.
 - **The capsule starts in a different place**: see *Where the capsule stays*.
+- **The capsule is gone**: you pressed the hide button. Use **Show Shareet** in the top-bar menu, or start Shareet
+  again from the app launcher.
 - **No sound in the video**: Shareet records the default output and the microphone you pick. If nothing was playing and
   the microphone is off, the audio track is silent, and a "No sound was recorded" notice appears.
 - **Microphone too loud or distorted**: keep the system input volume near 30-40% and use the Shareet level slider.
@@ -196,6 +201,7 @@ Most tests run without a portal. A few need a real screen, microphone or camera.
     python3 -I tests/capsule_states.py      # closed, unrolled, recording, hover, ghost
     python3 -I tests/capsule_drag.py        # click unrolls, drag moves
     python3 -I tests/capsule_volume.py      # hover volume sliders, short tooltips, whole-head click
+    python3 -I tests/capsule_hide.py        # hide button, tray menu, hidden while recording
     python3 -I tests/capsule_animation.py   # the unroll happens in steps
     python3 -I tests/capsule_position.py    # position on Wayland and on XWayland
     python3 -I tests/settings_window_check.py
