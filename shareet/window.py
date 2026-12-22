@@ -27,11 +27,11 @@ window.shareet, window.shareet.background { background: transparent; box-shadow:
 .capsule {
     background: #252c3d;
     border: 1px solid #66728f;
-    border-radius: 18px;
-    padding: 1px 6px;
+    border-radius: 20px;
+    padding: 2px 7px;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.40);
     color: #f2f4f8;
-    font-size: 12px;
+    font-size: 13px;
     transition: border-color 300ms ease;
 }
 .capsule.recording { border-color: rgba(255, 59, 59, 0.85); }
@@ -42,10 +42,10 @@ window.shareet, window.shareet.background { background: transparent; box-shadow:
     background-image: none;
     border: none;
     box-shadow: none;
-    border-radius: 12px;
-    min-height: 22px;
-    min-width: 22px;
-    padding: 0 6px;
+    border-radius: 14px;
+    min-height: 28px;
+    min-width: 28px;
+    padding: 0 8px;
     color: #f2f4f8;
     text-shadow: none;
     transition: background 150ms ease, color 150ms ease;
@@ -56,30 +56,30 @@ window.shareet, window.shareet.background { background: transparent; box-shadow:
 .capsule button:checked { background: rgba(255, 255, 255, 0.16); }
 
 /* What to capture: three choices in one rounded track. */
-.capsule .segment { background: rgba(255, 255, 255, 0.07); border-radius: 13px; padding: 1px; }
-.capsule .segment button { min-height: 20px; padding: 0 9px; border-radius: 10px; }
+.capsule .segment { background: rgba(255, 255, 255, 0.07); border-radius: 16px; padding: 1px; }
+.capsule .segment button { min-height: 26px; padding: 0 12px; border-radius: 13px; }
 .capsule .segment button:checked { background: #f2f4f8; color: #1b2030; font-weight: 600; }
 
 /* Microphone and system sound: light up red when they are on. */
 .capsule button.sound:checked { background: rgba(255, 59, 59, 0.22); color: #ff8f8f; }
 
-.capsule button.record { background: #ff3b3b; color: white; font-weight: 600; padding: 0 11px; }
+.capsule button.record { background: #ff3b3b; color: white; font-weight: 600; padding: 0 14px; }
 .capsule button.record:hover { background: #ff5555; }
 .capsule button.record:disabled { background: rgba(255, 59, 59, 0.45); color: rgba(255, 255, 255, 0.7); }
-.capsule button.pause { background: rgba(255, 255, 255, 0.14); font-weight: 600; padding: 0 10px; }
+.capsule button.pause { background: rgba(255, 255, 255, 0.14); font-weight: 600; padding: 0 12px; }
 .capsule button.pause:hover { background: rgba(255, 255, 255, 0.22); }
 
 .capsule label.timer { font-weight: 600; font-feature-settings: "tnum"; }
-.capsule separator { background: rgba(255, 255, 255, 0.14); min-width: 1px; min-height: 1px; margin: 5px 2px; }
+.capsule separator { background: rgba(255, 255, 255, 0.14); min-width: 1px; min-height: 1px; margin: 6px 3px; }
 
 /* The little volume slider that pops up above the microphone and system sound buttons. */
 popover.volume { background: #252c3d; border: 1px solid #66728f; border-radius: 12px; color: #f2f4f8;
                  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.40); }
-popover.volume label { font-size: 11px; font-feature-settings: "tnum"; }
-popover.volume scale trough { background: rgba(255, 255, 255, 0.18); min-width: 4px; min-height: 4px;
+popover.volume label { font-size: 12px; font-feature-settings: "tnum"; }
+popover.volume scale trough { background: rgba(255, 255, 255, 0.18); min-width: 5px; min-height: 5px;
                               border: none; border-radius: 2px; }
 popover.volume scale highlight { background: #ff3b3b; border: none; border-radius: 2px; }
-popover.volume scale slider { background: #f2f4f8; min-width: 12px; min-height: 12px; border-radius: 6px;
+popover.volume scale slider { background: #f2f4f8; min-width: 14px; min-height: 14px; border-radius: 7px;
                               border: none; box-shadow: none; }
 """
 
@@ -87,6 +87,7 @@ DIMMED_OPACITY = 0.35   # the capsule while recording, when the pointer is not o
 HIDE_CONTROLS_MS = 500  # how long the pointer must stay away before Pause and Stop slide back
 HIDE_VOLUME_MS = 350    # how long the pointer must stay away before a volume slider closes
 PILL_MARGIN = 8         # room around the pill for its shadow
+ICON_SIZE = 18          # pixels
 
 
 class RecordDot(Gtk.DrawingArea):
@@ -96,7 +97,7 @@ class RecordDot(Gtk.DrawingArea):
         super().__init__()
         self.mode = "idle"  # "idle", "recording" or "paused"
         self.phase = 0.0
-        self.set_size_request(16, 16)
+        self.set_size_request(20, 20)
         self.set_valign(Gtk.Align.CENTER)
         self.connect("draw", self._draw)
         GLib.timeout_add(60, self._pulse)
@@ -126,7 +127,7 @@ class Tape(Gtk.DrawingArea):
 
     def __init__(self):
         super().__init__()
-        self.set_size_request(22, 9)
+        self.set_size_request(28, 11)
         self.set_valign(Gtk.Align.CENTER)
         self.connect("draw", self._draw)
 
@@ -147,10 +148,10 @@ class LevelMeter(Gtk.DrawingArea):
 
     FALL_PER_UPDATE = 0.12  # the bar drops slowly, so it is easy to read
 
-    def __init__(self, width=40):
+    def __init__(self, width=44):
         super().__init__()
         self.fraction = 0.0
-        self.set_size_request(width, 6)
+        self.set_size_request(width, 7)
         self.set_valign(Gtk.Align.CENTER)
         self.set_no_show_all(True)  # hidden until there is a level to show
         self.connect("draw", self._draw)
@@ -207,7 +208,7 @@ class VolumePopup:
         self.scale = Gtk.Scale.new_with_range(Gtk.Orientation.VERTICAL, minimum, 100, 1)
         self.scale.set_inverted(True)  # the top is the loudest
         self.scale.set_draw_value(False)
-        self.scale.set_size_request(-1, 84)
+        self.scale.set_size_request(-1, 96)
         self.scale.connect("value-changed", self._value_changed)
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
@@ -328,7 +329,9 @@ class Capsule(Gtk.Window):
     @staticmethod
     def _icon_button(icon_name, toggle=False):
         button = Gtk.ToggleButton() if toggle else Gtk.Button()
-        button.set_image(Gtk.Image.new_from_icon_name(icon_name, Gtk.IconSize.MENU))
+        image = Gtk.Image.new_from_icon_name(icon_name, Gtk.IconSize.MENU)
+        image.set_pixel_size(ICON_SIZE)
+        button.set_image(image)
         button.set_relief(Gtk.ReliefStyle.NONE)
         return button
 
@@ -340,6 +343,7 @@ class Capsule(Gtk.Window):
         button.set_relief(Gtk.ReliefStyle.NONE)
         content = Gtk.Box(spacing=5)
         button.icon = Gtk.Image()
+        button.icon.set_pixel_size(ICON_SIZE)
         button.text = Gtk.Label()
         content.pack_start(button.icon, False, False, 0)
         content.pack_start(button.text, False, False, 0)
@@ -363,7 +367,7 @@ class Capsule(Gtk.Window):
         self.head.connect("button-press-event", self._head_pressed)
         self.head.connect("motion-notify-event", self._head_moved)
         self.head.connect("button-release-event", self._head_released)
-        head_box = Gtk.Box(spacing=6)
+        head_box = Gtk.Box(spacing=7)
         head_box.set_border_width(3)
         for widget in (self.dot, self.tape, self.timer_label, self.meter):
             head_box.pack_start(widget, False, False, 0)
@@ -394,8 +398,8 @@ class Capsule(Gtk.Window):
         self.settings_button = self._icon_button("emblem-system-symbolic")
         self.settings_button.connect("clicked", lambda _b: self.on_settings())
 
-        strip = Gtk.Box(spacing=4)
-        strip.set_margin_start(6)
+        strip = Gtk.Box(spacing=5)
+        strip.set_margin_start(7)
         for widget in (segment, Gtk.Separator(orientation=Gtk.Orientation.VERTICAL), self.mic_toggle,
                        self.sound_toggle, Gtk.Separator(orientation=Gtk.Orientation.VERTICAL),
                        self.record_button, self.settings_button):
@@ -408,8 +412,8 @@ class Capsule(Gtk.Window):
         self.pause_button.connect("clicked", lambda _b: self.on_pause())
         self.stop_button = self._icon_button("media-playback-stop-symbolic")
         self.stop_button.connect("clicked", lambda _b: self.on_record())
-        controls = Gtk.Box(spacing=3)
-        controls.set_margin_start(6)
+        controls = Gtk.Box(spacing=4)
+        controls.set_margin_start(7)
         for widget in (self.pause_button, self.stop_button):
             controls.pack_start(widget, False, False, 0)
         self.controls = Slide()

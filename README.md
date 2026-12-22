@@ -19,7 +19,7 @@ to a faded timer while you record. In Arabic the name is شريط ("strip").
 
 ## Screenshots
 
-Click the capsule and it unrolls like a tape strip: what to capture, microphone, system sound, Record. It is only about 26 px tall.
+Click the capsule and it unrolls like a tape strip: what to capture, microphone, system sound, Record. It is a compact pill, about 34 px tall.
 
 ![The capsule, unrolled](docs/screenshots/capsule-unrolled.png)
 
