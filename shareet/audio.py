@@ -1,5 +1,6 @@
 """Find the PulseAudio / PipeWire devices to record from."""
 
+import os
 import subprocess
 
 
@@ -8,6 +9,16 @@ def _pactl(*args):
         return subprocess.run(["pactl", *args], capture_output=True, text=True, timeout=5).stdout
     except (OSError, subprocess.TimeoutExpired):
         return ""
+
+
+def snap_blocks_microphone():
+    """True when Shareet runs as a snap and its audio-record interface is not connected."""
+    if not os.environ.get("SNAP"):
+        return False
+    try:
+        return subprocess.run(["snapctl", "is-connected", "audio-record"], timeout=5).returncode != 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
 
 
 def default_sink_monitor():

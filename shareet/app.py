@@ -82,6 +82,7 @@ class App(Gtk.Application):
         self.camera_bubble = None    # the round camera window, while it is on
         self.idle_meter = None       # watches the microphone while the settings are open
         self.idle_meter_device = None
+        self.mic_warned = False  # the snap microphone message was shown for this microphone-on period
         self.listener = None         # in a snap: waits for a second start or --toggle
 
     # --- start-up ----------------------------------------------------------
@@ -152,6 +153,7 @@ class App(Gtk.Application):
         self.hold()  # keep running when the capsule is hidden; quit_app() ends it
         self.bar.show_all()
         self.refresh_camera()  # the camera may have been left on last time
+        self.check_mic_allowed()  # the microphone may have been left on last time
 
         threading.Thread(target=self.bind_shortcuts, daemon=True).start()
         # Testing the encoders takes a moment: do it now, not at the first click.
@@ -173,6 +175,7 @@ class App(Gtk.Application):
         self.refresh_idle_meter()  # the microphone choice may have changed
         self.refresh_camera()
         self.check_keys_available()
+        self.check_mic_allowed()
 
     def refresh_windows(self):
         """Show the settings again in the capsule and in the Settings window."""
@@ -188,6 +191,14 @@ class App(Gtk.Application):
             self.settings["show_keys"] = False
             settings_file.save(self.settings)
             self.refresh_windows()
+
+    def check_mic_allowed(self):
+        """In a snap the microphone needs the audio-record interface. Say how to connect it, once."""
+        if not self.settings["microphone"]:
+            self.mic_warned = False
+        elif not self.mic_warned and audio.snap_blocks_microphone():
+            self.mic_warned = True
+            self.notify(tr("mic_blocked"), tr("mic_blocked_hint"))
 
     def refresh_camera(self):
         """Show or hide the camera bubble to match the setting."""

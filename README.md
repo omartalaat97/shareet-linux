@@ -102,12 +102,15 @@ extension; without a GPU encoder, OpenH264 is used.
 
 ### Option 3: Snap
 
-Once it is published in the Snap Store:
+Install it from the edge channel of the Snap Store:
 
-    sudo snap install shareet
-    sudo snap connect shareet:audio-record      # the microphone (if it is not connected already)
-    sudo snap connect shareet:audio-playback    # system sound
+    sudo snap install shareet --edge
+    sudo snap connect shareet:audio-record      # the microphone: run this once
     snap connections shareet                     # see what is connected
+
+The microphone needs that one `snap connect` until the Store approves auto-connect for `audio-record`.
+Until then, when the microphone is on and the interface is not connected, a notice tells you what to run.
+System sound (`audio-playback`) connects by itself; if it is silent, run `sudo snap connect shareet:audio-playback`.
 
 Strict confinement keeps the permissions apart, so check `snap connections shareet` if a sound or the camera is silent.
 The screen share goes through the desktop portal, which asks you every time (and remembers the choice).

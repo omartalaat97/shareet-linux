@@ -50,6 +50,8 @@ TEXTS = {
         "keys_unavailable_hint": "Wayland hides keys from apps. Add your user to the input group, then log in again.",
         "keys_unavailable_snap": "Run: sudo snap connect shareet:raw-input, and add your user to the input group "
                                  "(then log in again).",
+        "mic_blocked": "The microphone is not allowed",
+        "mic_blocked_hint": "Run: sudo snap connect shareet:audio-record",
         "quit": "Quit",
         "show": "Show Shareet",
         "hide": "Hide",
@@ -146,6 +148,8 @@ TEXTS = {
         "keys_unavailable_hint": "يخفي ويلاند المفاتيح عن التطبيقات. أضف مستخدمك إلى مجموعة input ثم سجّل الدخول من جديد.",
         "keys_unavailable_snap": "شغّل: sudo snap connect shareet:raw-input وأضف مستخدمك إلى مجموعة input "
                                  "(ثم سجّل الدخول من جديد).",
+        "mic_blocked": "الميكروفون غير مسموح",
+        "mic_blocked_hint": "شغّل: sudo snap connect shareet:audio-record",
         "quit": "خروج",
         "show": "إظهار شريط",
         "hide": "إخفاء",
